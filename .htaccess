@@ -1,0 +1,6 @@
+# .htaccess (raiz da pasta publicada)
+Options -Indexes
+
+<FilesMatch "(^\.env.*|\.(sql|log|md))$">
+    Require all denied
+</FilesMatch>
