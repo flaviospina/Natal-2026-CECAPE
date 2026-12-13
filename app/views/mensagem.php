@@ -3,11 +3,15 @@
 declare(strict_types=1);
 /** @var array $employee */
 /** @var array $images */
-$name       = first_name($employee['full_name']);
+$name       = greeting_name($employee);
 $videoUrl   = media_url($employee['video_url']);
 $posterUrl  = media_url($employee['video_poster_url']);
 $imageCount = count($images);
 $pageTitle  = "Feliz Natal, {$name}! · CECAPE";
+$avatars    = array_values(array_filter($images, fn ($i) => str_starts_with((string) ($i['kind'] ?? 'cena'), 'avatar')));
+$scenes     = array_values(array_filter($images, fn ($i) => !str_starts_with((string) ($i['kind'] ?? 'cena'), 'avatar')));
+$thumb      = static fn (array $i): string => (string) media_url(($i['thumb_url'] ?? '') !== '' ? $i['thumb_url'] : $i['image_url']);
+$metaTitle  = "Feliz Natal, {$name}! Tem um presente do CECAPE para você";
 require __DIR__ . '/_topo.php';
 ?>
 <main>
@@ -32,7 +36,7 @@ require __DIR__ . '/_topo.php';
             <?php if ($videoUrl !== null): ?>
                 <video controls playsinline preload="metadata"
                        <?= $posterUrl !== null ? 'poster="' . e($posterUrl) . '"' : '' ?>>
-                    <source src="<?= e($videoUrl) ?>" type="video/mp4">
+                    <source src="<?= e($videoUrl) ?>">
                     Seu navegador não reproduz vídeos.
                     <a href="<?= e($videoUrl) ?>">Baixe o vídeo aqui</a>.
                 </video>
@@ -84,12 +88,28 @@ require __DIR__ . '/_topo.php';
             <small>arquivo .zip · <?= $imageCount ?> <?= $imageCount === 1 ? 'imagem' : 'imagens' ?></small>
         </a>
 
-        <ul class="gallery__grid">
-            <?php foreach ($images as $image): $src = (string) media_url($image['image_url']); ?>
+        <?php if ($avatars !== []): ?>
+        <ul class="avatars">
+            <?php foreach ($avatars as $image): $src = (string) media_url($image['image_url']); ?>
                 <li>
                     <a href="<?= e($src) ?>" target="_blank" rel="noopener">
-                        <img src="<?= e($src) ?>" loading="lazy"
-                             alt="<?= e($image['caption'] ?: 'Imagem de Natal de ' . $name) ?>">
+                        <img src="<?= e($thumb($image)) ?>" loading="lazy"
+                             alt="<?= e(($image['caption'] ?: 'Avatar') . ' — ' . $name) ?>">
+                    </a>
+                    <p><?= e($image['kind'] === 'avatar_natal' ? 'Você no clima de Natal' : 'Você no dia a dia') ?></p>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+        <?php endif; ?>
+
+        <?php if ($scenes !== []): ?>
+        <?php if ($avatars !== []): ?><h3>As cenas do seu vídeo</h3><?php endif; ?>
+        <ul class="gallery__grid">
+            <?php foreach ($scenes as $image): $src = (string) media_url($image['image_url']); ?>
+                <li>
+                    <a href="<?= e($src) ?>" target="_blank" rel="noopener">
+                        <img src="<?= e($thumb($image)) ?>" loading="lazy"
+                             alt="<?= e($image['caption'] ?: 'Imagem de Natal — ' . $name) ?>">
                     </a>
                     <?php if (trim((string) $image['caption']) !== ''): ?>
                         <p><?= e($image['caption']) ?></p>
@@ -97,6 +117,7 @@ require __DIR__ . '/_topo.php';
                 </li>
             <?php endforeach; ?>
         </ul>
+        <?php endif; ?>
         <p class="hint">Toque em uma imagem para abrir no tamanho original.</p>
     </section>
     <?php endif; ?>

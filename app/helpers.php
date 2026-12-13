@@ -15,6 +15,17 @@ function first_name(string $fullName): string
     return mb_convert_case($first, MB_CASE_TITLE, 'UTF-8');
 }
 
+/**
+ * Como a pessoa é chamada na página: "Profª. Aline", "Dona Therezinha"…
+ * Sem display_name cadastrado, usa o primeiro nome do nome completo.
+ */
+function greeting_name(array $employee): string
+{
+    $name = trim((string) ($employee['display_name'] ?? ''));
+    if ($name === '') $name = first_name((string) $employee['full_name']);
+    return trim(trim((string) ($employee['title'] ?? '')) . ' ' . $name);
+}
+
 /** O token do link pessoal tem sempre 32 caracteres hexadecimais. */
 function read_token(): ?string
 {
@@ -25,8 +36,7 @@ function read_token(): ?string
 function find_employee_by_token(string $token): ?array
 {
     $stmt = Database::get()->prepare(
-        'SELECT id, full_name, email, token, video_url, video_poster_url, custom_message
-           FROM employees
+        'SELECT * FROM employees
           WHERE token = :token AND active = 1
           LIMIT 1'
     );
@@ -37,8 +47,7 @@ function find_employee_by_token(string $token): ?array
 function find_employee_images(int $employeeId): array
 {
     $stmt = Database::get()->prepare(
-        'SELECT id, image_url, caption
-           FROM employee_images
+        'SELECT * FROM employee_images
           WHERE employee_id = :id
           ORDER BY sort_order, id'
     );

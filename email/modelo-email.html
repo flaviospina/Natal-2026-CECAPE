@@ -1,7 +1,7 @@
 <!-- email/modelo-email.html
      Modelo do e-mail enviado pelo n8n. Marcadores substituídos no envio:
-     {{PRIMEIRO_NOME}}  {{LINK}}  {{BASE_URL}}
-     Assunto sugerido: 🎄 {{PRIMEIRO_NOME}}, sua mensagem de Natal do CECAPE chegou!
+     {{NOME}} (ex.: "Profª. Aline")  {{LINK}}  {{BASE_URL}}
+     Assunto sugerido: 🎄 {{NOME}}, sua mensagem de Natal do CECAPE chegou!
      Obs.: clientes de e-mail não exibem SVG — as logos precisam estar em PNG. -->
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -31,7 +31,7 @@
           <span style="display:inline-block;background:#f4c455;color:#7a0b1c;font:bold 12px Arial,Helvetica,sans-serif;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:999px;">Natal 2026 &middot; CECAPE</span>
         </p>
         <h1 style="margin:0;color:#ffffff;font:bold 38px Georgia,'Times New Roman',serif;line-height:1.15;">
-          Feliz Natal,<br><span style="color:#f4c455;">{{PRIMEIRO_NOME}}!</span>
+          Feliz Natal,<br><span style="color:#f4c455;">{{NOME}}!</span>
         </h1>
         <p style="margin:18px 0 0;color:#ffe9e2;font:17px Arial,Helvetica,sans-serif;line-height:1.5;">
           Preparamos um presente especial só para você.
@@ -40,7 +40,7 @@
     </tr>
     <tr>
       <td style="padding:34px 32px 10px;color:#2a1a14;font:17px Arial,Helvetica,sans-serif;line-height:1.6;">
-        <p style="margin:0 0 16px;">Olá, <strong>{{PRIMEIRO_NOME}}</strong>!</p>
+        <p style="margin:0 0 16px;">Olá, <strong>{{NOME}}</strong>!</p>
         <p style="margin:0 0 16px;">
           Para agradecer por tudo o que você fez em 2026, gravamos um
           <strong>vídeo de Natal com o seu nome</strong> e criamos

@@ -59,11 +59,16 @@ try {
         $url = (string) media_url($image['image_url']);
         $ext = strtolower(pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION));
         if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) $ext = 'jpg';
-        $name = sprintf('natal-cecape-2026-%02d.%s', $i + 1, $ext);
+        // Arquivos organizados mantêm o nome (avatar-natal, cena-01…); os demais são numerados.
+        $base = strtolower(pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_FILENAME));
+        $name = preg_match('/^(avatar-(profissional|natal)|cena-\d{2})$/', $base)
+            ? "natal-cecape-2026-{$base}.{$ext}"
+            : sprintf('natal-cecape-2026-%02d.%s', $i + 1, $ext);
 
         $local = media_local_path($image['image_url']);
         if ($local !== null) {
             $zip->addFile($local, $name);
+            $zip->setCompressionName($name, ZipArchive::CM_STORE);   // imagem já é compactada
             $added++;
         } elseif (($body = fetch_remote($url)) !== null) {
             $zip->addFromString($name, $body);
@@ -83,9 +88,8 @@ try {
         ->execute(['id' => $employee['id']]);
     log_event((int) $employee['id'], 'baixou_imagens', "{$added} de " . count($images) . ' imagens');
 
-    $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(
-        (string) iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', first_name($employee['full_name']))
-    )), '-');
+    require_once __DIR__ . '/app/Organizer.php';
+    $slug = Organizer::slug(greeting_name($employee));
     $fileName = 'natal-cecape-2026' . ($slug !== '' ? "-{$slug}" : '') . '.zip';
 
     header('Content-Type: application/zip');

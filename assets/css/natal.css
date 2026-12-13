@@ -115,7 +115,7 @@ img, video { max-width: 100%; display: block; }
 }
 .video__frame video, .video__empty {
     width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius);
-    background: #1b0a0d; object-fit: cover;
+    background: #1b0a0d; object-fit: contain;   /* vídeo ou capa em pé não é cortado */
 }
 .video__empty { display: grid; place-items: center; color: #ffe9e2; padding: 24px; }
 .video__empty p { margin: 0; max-width: 22em; }
@@ -187,6 +187,25 @@ img, video { max-width: 100%; display: block; }
 .gallery__grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: #f1e4cf; }
 .gallery__grid p { margin: 8px 4px 2px; font-size: .88rem; color: var(--ink-soft); }
 
+.gallery h3 { font-family: var(--display); font-size: 1.3rem; font-weight: 600; color: var(--green-deep); margin: 44px 0 0; }
+.gallery h3 + .gallery__grid { margin-top: 18px; }
+
+/* Avatares: os dois retratos em destaque */
+.avatars {
+    list-style: none; padding: 0; margin: 40px auto 0; max-width: 720px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+}
+.avatars li {
+    background: var(--paper); padding: 10px 10px 4px; border-radius: 20px;
+    border: 3px solid var(--gold);
+    box-shadow: 0 16px 30px -18px rgba(74, 12, 22, .6);
+}
+.avatars li:first-child { transform: rotate(-1.5deg); }
+.avatars li:last-child  { transform: rotate(1.5deg); }
+.avatars img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: center top; border-radius: 12px; background: #f1e4cf; }
+.avatars p { margin: 10px 4px 8px; font-family: var(--display); font-weight: 600; font-size: 1.05rem; color: var(--red-deep); }
+.avatars a:focus-visible { outline: 3px solid var(--gold-deep); outline-offset: 3px; }
+
 /* ---------- Rodapé ---------- */
 .footer { background: var(--green-deep); color: #d6ebdf; text-align: center; position: relative; margin-top: 60px; }
 .footer__trees { position: absolute; left: 0; bottom: 100%; width: 100%; display: block; height: 60px; fill: var(--green-deep); margin-bottom: -1px; }
@@ -210,6 +229,8 @@ img, video { max-width: 100%; display: block; }
     .letter__card { padding: 54px 56px 38px; }
     .gallery__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
     .gallery__grid li { padding: 10px; }
+    .avatars { gap: 28px; }
+    .avatars p { font-size: 1.2rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
