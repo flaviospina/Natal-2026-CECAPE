@@ -1,0 +1,75 @@
+<!-- email/modelo-email.html
+     Modelo do e-mail enviado pelo n8n. Marcadores substituídos no envio:
+     {{PRIMEIRO_NOME}}  {{LINK}}  {{BASE_URL}}
+     Assunto sugerido: 🎄 {{PRIMEIRO_NOME}}, sua mensagem de Natal do CECAPE chegou!
+     Obs.: clientes de e-mail não exibem SVG — as logos precisam estar em PNG. -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sua mensagem de Natal do CECAPE</title>
+</head>
+<body style="margin:0;padding:0;background:#fff7ea;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">
+  Tem um vídeo e imagens de Natal feitos especialmente para você.
+</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff7ea;">
+<tr><td align="center" style="padding:24px 12px;">
+
+  <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:18px;overflow:hidden;">
+    <tr>
+      <td align="center" style="padding:18px 20px;background:#ffffff;">
+        <img src="{{BASE_URL}}/assets/img/logo-cecape.png" alt="CECAPE" height="46" style="height:46px;width:auto;border:0;vertical-align:middle;">
+        <span style="display:inline-block;width:1px;height:34px;background:#e6d9c8;margin:0 16px;vertical-align:middle;"></span>
+        <img src="{{BASE_URL}}/assets/img/logo-seeduc.png" alt="SEEDUC" height="46" style="height:46px;width:auto;border:0;vertical-align:middle;">
+      </td>
+    </tr>
+    <tr>
+      <td align="center" bgcolor="#b3122b" style="background:#b3122b;padding:44px 28px 40px;">
+        <p style="margin:0 0 18px;">
+          <span style="display:inline-block;background:#f4c455;color:#7a0b1c;font:bold 12px Arial,Helvetica,sans-serif;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:999px;">Natal 2026 &middot; CECAPE</span>
+        </p>
+        <h1 style="margin:0;color:#ffffff;font:bold 38px Georgia,'Times New Roman',serif;line-height:1.15;">
+          Feliz Natal,<br><span style="color:#f4c455;">{{PRIMEIRO_NOME}}!</span>
+        </h1>
+        <p style="margin:18px 0 0;color:#ffe9e2;font:17px Arial,Helvetica,sans-serif;line-height:1.5;">
+          Preparamos um presente especial só para você.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:34px 32px 10px;color:#2a1a14;font:17px Arial,Helvetica,sans-serif;line-height:1.6;">
+        <p style="margin:0 0 16px;">Olá, <strong>{{PRIMEIRO_NOME}}</strong>!</p>
+        <p style="margin:0 0 16px;">
+          Para agradecer por tudo o que você fez em 2026, gravamos um
+          <strong>vídeo de Natal com o seu nome</strong> e criamos
+          <strong>imagens exclusivas</strong> para você guardar e compartilhar.
+        </p>
+        <p style="margin:0;">É só clicar no botão abaixo:</p>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" style="padding:22px 32px 30px;">
+        <a href="{{LINK}}" style="display:inline-block;background:#14633f;color:#ffffff;font:bold 19px Arial,Helvetica,sans-serif;text-decoration:none;padding:17px 38px;border-radius:999px;border-bottom:5px solid #0c3f29;">
+          Abrir meu presente de Natal
+        </a>
+        <p style="margin:18px 0 0;color:#6a564c;font:13px Arial,Helvetica,sans-serif;line-height:1.5;">
+          Se o botão não funcionar, copie e cole este endereço no navegador:<br>
+          <a href="{{LINK}}" style="color:#b3122b;word-break:break-all;">{{LINK}}</a>
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" bgcolor="#0c3f29" style="background:#0c3f29;padding:24px 28px;color:#d6ebdf;font:14px Arial,Helvetica,sans-serif;line-height:1.6;">
+        <p style="margin:0 0 6px;color:#f4c455;font:bold 19px Georgia,'Times New Roman',serif;">Boas festas e um 2027 cheio de conquistas!</p>
+        <p style="margin:0;">CECAPE &middot; SEEDUC &middot; Prefeitura de São Caetano do Sul</p>
+        <p style="margin:12px 0 0;font-size:12px;color:#9dbfae;">Este link é pessoal: não encaminhe este e-mail.</p>
+      </td>
+    </tr>
+  </table>
+
+</td></tr>
+</table>
+</body>
+</html>

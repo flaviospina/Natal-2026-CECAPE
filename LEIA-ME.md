@@ -12,7 +12,7 @@ Stack: PHP 8.2 + MySQL (HostGator/cPanel), HTML/CSS/JS sem framework.
 | Fase | Conteúdo | Situação |
 |---|---|---|
 | 1 | Banco de dados e estrutura base | entregue |
-| 2 | Página natalina (player, galeria, download .zip, logos CECAPE/SEEDUC) | pendente |
+| 2 | Página natalina (player, galeria, download .zip, logos CECAPE/SEEDUC) | entregue (logos provisórias) |
 | 3 | API para o n8n + modelo do e-mail | pendente |
 | 4 | Workflow do n8n (JSON importável) + carga dos funcionários | pendente |
 
@@ -20,14 +20,33 @@ Stack: PHP 8.2 + MySQL (HostGator/cPanel), HTML/CSS/JS sem framework.
 
 ```
 natal2026/
-├── index.php          (fase 2) página personalizada
-├── assets/            css, js, logos
-├── app/               config.php, Database.php   (acesso web bloqueado)
+├── index.php          página personalizada (…/?t=TOKEN)
+├── download.php       .zip com todas as imagens da pessoa
+├── assets/            css, js e logos (assets/img)
+├── app/               config, banco, helpers e telas (acesso web bloqueado)
+├── email/             modelo do e-mail enviado pelo n8n
+├── previa/            capturas de tela de como fica o projeto
 ├── sql/               schema.sql, exemplo-dados.sql (acesso web bloqueado)
 ├── logs/              php-error.log               (acesso web bloqueado)
 ├── .env.example
 └── .htaccess
 ```
+
+## Logos
+
+As logos em `assets/img` são **provisórias** (só texto). Para trocar, envie os
+arquivos oficiais com os nomes `logo-cecape.png` e `logo-seeduc.png` (fundo
+transparente ou branco, cerca de 120 px de altura) e apague os `.svg`
+provisórios. A página aceita png, svg, webp ou jpg; o e-mail precisa de **png**.
+
+## Testar
+
+Importe `sql/exemplo-dados.sql` e abra:
+
+- `…/natal2026/?t=11111111111111111111111111111111` — vídeo e 6 imagens
+- `…/natal2026/?t=22222222222222222222222222222222` — recado individual, sem vídeo
+
+(Os arquivos de mídia do exemplo não vão no projeto; use os seus.)
 
 ## Banco de dados
 

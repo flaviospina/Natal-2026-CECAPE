@@ -4,3 +4,6 @@ Options -Indexes
 <FilesMatch "(^\.env.*|\.(sql|log|md))$">
     Require all denied
 </FilesMatch>
+
+# Pastas que não precisam ser acessadas pelo navegador
+RedirectMatch 404 ^.*/(email|previa)/.*$
