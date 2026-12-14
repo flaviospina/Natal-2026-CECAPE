@@ -5,7 +5,7 @@ declare(strict_types=1);
 $logoCecape = logo_src('logo-cecape');
 $logoSeeduc = logo_src('logo-seeduc');     // aparece sozinha quando o arquivo existir em assets/img
 $metaTitle       = $metaTitle ?? 'Feliz Natal! Tem um presente do CECAPE para você';
-$metaDescription = 'Embarque no Expresso da Gratidão: um vídeo, um cartão e uma passagem de Natal feitos especialmente para você pela equipe CECAPE.';
+$metaDescription = 'Embarque no Expresso da Gratidão: um vídeo, uma passagem e imagens de Natal feitos especialmente para você pela equipe CECAPE.';
 $metaImage       = BASE_URL . '/assets/img/og-natal-2026.jpg';
 $cssVersion = (string) @filemtime(dirname(__DIR__, 2) . '/assets/css/natal.css');
 ?>

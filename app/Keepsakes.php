@@ -1,15 +1,17 @@
 <?php
 // app/Keepsakes.php
-// Gera as lembranças personalizadas de cada pessoa:
-//   - cartão de Natal (1080×1350)  "Feliz Natal, Profª. Aline!"
-//   - passagem do Expresso da Gratidão (1800×720), com o avatar e a logo do CECAPE
-// As imagens são montadas na primeira vez que a pessoa abre a página e ficam
-// guardadas em midia/<pasta>/lembrancas/. Mudou o nome ou o avatar? Refaz sozinho.
+// Gera a passagem do Expresso da Gratidão (1800×720) com o nome de cada pessoa
+// e a logo do CECAPE. NÃO usa foto da pessoa: a ilustração é a mesma para todos.
+// A imagem é montada na primeira vez que a pessoa abre a página e fica guardada
+// em midia/<pasta>/lembrancas/. Mudou o nome? Refaz sozinha.
+//
+// Para usar uma foto de fundo única (ex.: a cena do trem, sem ninguém), envie
+// assets/img/fundo-passagem.jpg — ela entra no lugar da ilustração, para todos.
 declare(strict_types=1);
 
 final class Keepsakes
 {
-    private const VERSION = '4';              // aumente para refazer todas as imagens
+    private const VERSION = '6';              // aumente para refazer todas as imagens
 
     // Paleta (a mesma da página)
     private const NAVY  = [11, 21, 51];
@@ -20,92 +22,41 @@ final class Keepsakes
     private const INK   = [16, 28, 66];
     private const WHITE = [255, 255, 255];
 
-    /** Caminho do arquivo pronto (gera se precisar). $type: 'cartao' ou 'passagem'. */
-    public static function file(array $employee, array $images, string $type): ?string
+    /** Caminho do arquivo pronto (gera se precisar). */
+    public static function file(array $employee): ?string
     {
-        if (!in_array($type, ['cartao', 'passagem'], true) || !function_exists('imagettftext')) return null;
+        if (!function_exists('imagettftext')) return null;
 
         $name   = greeting_name($employee);
         $folder = trim((string) ($employee['media_folder'] ?? ''));
         $dir    = MEDIA_BASE_PATH . '/' . ($folder !== '' ? $folder : '_pessoa-' . (int) $employee['id']) . '/lembrancas';
-        $bg     = self::background($folder, $images, $type);
+        $bg     = self::background();
         $logo   = APP_ROOT . '/assets/img/logo-cecape.png';
 
         $hash = substr(md5(implode('|', [
-            self::VERSION, $type, $name, $bg, $bg ? filemtime($bg) : 0, is_file($logo) ? filemtime($logo) : 0,
+            self::VERSION, $name, $bg, $bg ? filemtime($bg) : 0, is_file($logo) ? filemtime($logo) : 0,
         ])), 0, 10);
-        $target = "{$dir}/{$type}-{$hash}.jpg";
+        $target = "{$dir}/passagem-{$hash}.jpg";
         if (is_file($target)) return $target;
 
         if (!is_dir($dir) && !@mkdir($dir, 0755, true)) return null;
-        foreach (glob("{$dir}/{$type}-*.jpg") ?: [] as $old) @unlink($old);   // versões antigas
+        // Apaga versões antigas (inclusive cartões gerados por versões anteriores do sistema).
+        foreach (array_merge(glob("{$dir}/passagem-*.jpg") ?: [], glob("{$dir}/cartao-*.jpg") ?: []) as $old) @unlink($old);
 
-        $image = $type === 'cartao' ? self::card($name, $bg) : self::ticket($name, $bg);
+        $image = self::ticket($name, $bg);
         $ok = imagejpeg($image, $target, 90);
         imagedestroy($image);
         return $ok ? $target : null;
     }
 
-    /**
-     * Foto de fundo: "fundo-cartao.*" / "fundo-passagem.*" na pasta da pessoa, se existir;
-     * senão o avatar de Natal; senão o avatar profissional; senão a primeira imagem.
-     */
-    private static function background(string $folder, array $images, string $type): ?string
+    /** Foto de fundo opcional, igual para todos: assets/img/fundo-passagem.(jpg|png|webp). */
+    private static function background(): ?string
     {
-        if ($folder !== '') {
-            foreach (glob(MEDIA_BASE_PATH . "/{$folder}/fundo-{$type}.*") ?: [] as $file) {
-                if (@getimagesize($file) !== false) return $file;
-            }
+        foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+            $file = APP_ROOT . "/assets/img/fundo-passagem.{$ext}";
+            if (is_file($file) && @getimagesize($file) !== false) return $file;
         }
-        $byKind = [];
-        foreach ($images as $image) {
-            $path = media_local_path((string) $image['image_url']);
-            if ($path !== null) $byKind[(string) ($image['kind'] ?? 'cena')][] = $path;
-        }
-        return $byKind['avatar_natal'][0] ?? $byKind['avatar_profissional'][0] ?? $byKind['cena'][0] ?? null;
-    }
-
-    // ------------------------------------------------------------------ cartão
-
-    private static function card(string $name, ?string $bg)
-    {
-        [$w, $h] = [1080, 1350];
-        $im = self::canvas($w, $h, self::NAVY);
-
-        if ($bg !== null) self::cover($im, $bg, 0, 0, $w, $h, 0.12);
-
-        // Escurece a parte de baixo para o texto ficar legível sobre qualquer foto.
-        for ($y = 520; $y < $h; $y++) {
-            $t = min(1, ($y - 520) / 420);
-            imageline($im, 0, $y, $w, $y, self::rgba($im, self::NAVY, 0.94 * $t * (2 - $t)));
-        }
-        if ($bg === null) self::stars($im, $w, 700);
-
-        // Moldura dupla dourada
-        imagesetthickness($im, 3);
-        imagerectangle($im, 28, 28, $w - 29, $h - 29, self::rgba($im, self::GOLD));
-        imagesetthickness($im, 1);
-        imagerectangle($im, 42, 42, $w - 43, $h - 43, self::rgba($im, self::GOLD, 0.8));
-
-        // Símbolo do CECAPE sobre um disco claro (aparece bem em qualquer fundo)
-        self::disc($im, 975, 110, 58, self::CREAM);
-        self::paste($im, APP_ROOT . '/assets/img/simbolo-cecape.png', 975 - 40, 110 - 40, 80, 80);
-
-        $cx = $w / 2;
-        self::spaced($im, 'Montserrat-SemiBold', 25, $cx, 812, self::GOLD, 'EXPRESSO DA GRATIDÃO', 8, 'center');
-        self::text($im, 'GreatVibes-Regular', 124, $cx, 930, self::GOLD, 'Feliz Natal,', 'center', 0, true);
-        self::text($im, 'GreatVibes-Regular', 134, $cx, 1058, self::GOLD, script_name($name) . '!', 'center', 920, true);
-
-        $message = 'Neste Natal, celebramos sua dedicação, seu talento e a jornada que construímos juntos. '
-                 . 'Obrigado por fazer parte desta história de conquistas.';
-        $y = 1128;
-        foreach (self::wrap('PlayfairDisplay-Italic', 35, $message, 860) as $line) {
-            self::text($im, 'PlayfairDisplay-Italic', 35, $cx, $y, self::WHITE, $line, 'center');
-            $y += 47;
-        }
-        self::spaced($im, 'Montserrat-SemiBold', 21, $cx, 1290, self::GOLD, 'COM GRATIDÃO, EQUIPE CECAPE  ·  2026', 1, 'center');
-
-        return $im;
+        return null;
     }
 
     // ------------------------------------------------------------------ passagem
@@ -118,7 +69,7 @@ final class Keepsakes
         $paper = 690;      // onde começa o papel creme
         $tear  = 1410;     // picote entre a passagem e o canhoto
 
-        // Foto (avatar da pessoa) à esquerda, esmaecendo para o papel
+        // Ilustração (ou foto de fundo única) à esquerda, esmaecendo para o papel
         imagefilledrectangle($im, $left, $top, $tear, $bottom, self::rgba($im, self::CREAM));
         if ($bg !== null) {
             self::cover($im, $bg, $left, $top, $paper - $left + 1, $bottom - $top + 1, 0.1);
@@ -127,10 +78,10 @@ final class Keepsakes
                 imageline($im, $x, $top, $x, $bottom, self::rgba($im, self::CREAM, $t * $t * (3 - 2 * $t)));
             }
         } else {
-            imagefilledrectangle($im, $left, $top, $paper, $bottom, self::rgba($im, self::NAVY2));
-            self::stars($im, $paper, $bottom, $left, $top);
-            for ($x = 520; $x <= $paper; $x++) {
-                imageline($im, $x, $top, $x, $bottom, self::rgba($im, self::CREAM, (($x - 520) / ($paper - 520)) ** 2));
+            self::scenery($im, $left, $top, $paper, $bottom);
+            for ($x = 500; $x <= $paper; $x++) {
+                $t = ($x - 500) / ($paper - 500);
+                imageline($im, $x, $top, $x, $bottom, self::rgba($im, self::CREAM, $t * $t * (3 - 2 * $t)));
             }
         }
 
@@ -275,6 +226,44 @@ final class Keepsakes
             $cut = (int) ceil($r - sqrt($r * $r - ($r - $i) * ($r - $i)));
             if ($cut > 0) imageline($im, $x, $y + $dy * $i, $x + $dx * ($cut - 1), $y + $dy * $i, $fill);
         }
+    }
+
+    /** Ilustração da passagem: noite estrelada, lua, árvore de Natal dourada e neve. */
+    private static function scenery($im, int $x0, int $y0, int $x1, int $y1): void
+    {
+        // Desenha num painel separado para nada vazar para fora da passagem.
+        [$w, $h] = [$x1 - $x0 + 1, $y1 - $y0 + 1];
+        $panel = self::canvas($w, $h, self::NAVY2);
+
+        for ($y = 0; $y < $h; $y++) {                                  // céu em degradê
+            $t = $y / $h;
+            imageline($panel, 0, $y, $w, $y, self::rgba($panel, [(int) (14 + 22 * $t), (int) (24 + 34 * $t), (int) (58 + 62 * $t)]));
+        }
+        self::stars($panel, $w, $h - 170);
+
+        self::disc($panel, 120, 120, 46, [250, 240, 205]);             // lua crescente
+        self::disc($panel, 142, 106, 40, [17, 30, 70]);
+
+        imageantialias($panel, true);
+        imagefilledellipse($panel, 560, $h + 70, 760, 300, self::rgba($panel, [205, 215, 238]));   // neve
+        imagefilledellipse($panel, 170, $h + 50, 820, 300, self::rgba($panel, [232, 238, 250]));
+
+        // Árvore: tronco e três camadas (da base para o topo)
+        $cx = 300;
+        imagefilledrectangle($panel, $cx - 16, $h - 140, $cx + 16, $h - 88, self::rgba($panel, [124, 92, 30]));
+        $tiers = [[$h - 350, $h - 130, 156, [201, 164, 84]], [$h - 440, $h - 250, 118, [217, 182, 102]], [$h - 520, $h - 360, 84, self::GOLD]];
+        foreach ($tiers as [$apex, $base, $half, $color]) {
+            imagefilledpolygon($panel, [$cx, $apex, $cx + $half, $base, $cx - $half, $base], self::rgba($panel, $color));
+        }
+        imageantialias($panel, false);
+        self::star($panel, $cx, $h - 536, 30, [250, 240, 205]);
+        $red = [196, 44, 54];
+        foreach ([[-84, -164, $red], [-10, -190, self::CREAM], [70, -158, $red], [-48, -282, self::CREAM], [36, -292, $red], [-6, -392, self::CREAM]] as [$dx, $dy, $color]) {
+            self::disc($panel, $cx + $dx, $h + $dy, 10, $color);
+        }
+
+        imagecopy($im, $panel, $x0, $y0, 0, 0, $w, $h);
+        imagedestroy($panel);
     }
 
     private static function star($im, int $cx, int $cy, int $r, array $color): void

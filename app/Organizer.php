@@ -5,7 +5,7 @@
 // Entrada : pastas com o nome da pessoa ("Aline", "Carlão - ok"…) em qualquer
 //           lugar dentro de assets/ ou midia/.
 // Saída   : midia/<pasta-padronizada>/ com nomes fixos:
-//             video.mp4, avatar-profissional.*, avatar-natal.*, cena-01.* … cena-NN.*
+//             video.mp4, imagem-01.* … imagem-NN.*  (na ordem do nome original)
 //             thumbs/*.jpg (miniaturas para a página abrir rápido)
 //           + linhas em employees / employee_images.
 declare(strict_types=1);
@@ -14,7 +14,6 @@ final class Organizer
 {
     private const IMAGE_EXT = ['jpg', 'jpeg', 'png', 'webp'];
     private const VIDEO_EXT = ['mp4', 'm4v', 'mov', 'webm'];
-    private const EXPECTED_SCENES = 6;
     private const THUMB_SIZE = 640;
     private const TIME_BUDGET = 20; // segundos por execução gerando miniaturas
 
@@ -184,7 +183,7 @@ final class Organizer
         foreach ($sources as $source) {
             foreach ($this->mediaFiles($source) as $file) {
                 $base = strtolower(pathinfo($file, PATHINFO_FILENAME));
-                $standard = (bool) preg_match('/^(video(-\d+)?|avatar-profissional|avatar-natal|cena-\d{2})$/', $base);
+                $standard = (bool) preg_match('/^(video(-\d+)?|avatar-profissional|avatar-natal|(cena|imagem)-\d{2})$/', $base);
                 if ($standard && dirname($file) === $dest) {
                     $taken[$base] = true;
                     $moves[] = ['from' => $file, 'to' => $file, 'kind' => 'ok'];
@@ -210,55 +209,19 @@ final class Organizer
             $moves[] = ['from' => $file, 'to' => $this->target($dest, $name, $file), 'kind' => 'video'];
         }
 
-        // Avatares: reconhecidos pelo nome do arquivo.
-        $pick = function (callable $test) use (&$images): ?string {
-            $hits = array_values(array_filter($images, $test));
-            if (count($hits) !== 1) return null;       // nenhum ou ambíguo: não arrisca
-            $images = array_values(array_diff($images, $hits));
-            return $hits[0];
-        };
-        $word = static fn (string $file): string => self::slug(pathinfo($file, PATHINFO_FILENAME));
-        $isNatal = static fn (string $f): bool => (bool) preg_match('/natal|noel|natalin|christmas|xmas/', $word($f));
-        $isWork  = static fn (string $f): bool => (bool) preg_match('/profis|trabalho|uniforme|original|normal|roupa/', $word($f));
-        $isAvatar = static fn (string $f): bool => str_contains($word($f), 'avatar');
-
-        if (!isset($taken['avatar-natal'])) {
-            $file = $pick(fn ($f) => $isAvatar($f) && $isNatal($f))
-                ?? (count(array_filter($images, $isAvatar)) > 0 ? null : $pick($isNatal));
-            if ($file !== null) {
-                $taken['avatar-natal'] = true;
-                $moves[] = ['from' => $file, 'to' => $this->target($dest, 'avatar-natal', $file), 'kind' => 'avatar_natal'];
-            }
-        }
-        if (!isset($taken['avatar-profissional'])) {
-            // …ou, na falta disso, a imagem que leva só o nome da pessoa ("Carlão.png").
-            $first = explode('-', $slug)[0];
-            $file = $pick(fn ($f) => $isAvatar($f) && !$isNatal($f))
-                ?? $pick(fn ($f) => $isWork($f) && !$isNatal($f))
-                ?? $pick(fn ($f) => in_array($word($f), [$slug, $first], true));
-            if ($file !== null) {
-                $taken['avatar-profissional'] = true;
-                $moves[] = ['from' => $file, 'to' => $this->target($dest, 'avatar-profissional', $file), 'kind' => 'avatar_profissional'];
-            }
-        }
-
-        // O restante são as cenas usadas no vídeo, na ordem do nome do arquivo.
+        // Imagens: todas as que estiverem na pasta da pessoa, na ordem do nome do arquivo.
         $n = 1;
         foreach ($images as $file) {
-            do { $name = sprintf('cena-%02d', $n++); } while (isset($taken[$name]));
+            do { $name = sprintf('imagem-%02d', $n++); } while (isset($taken[$name]));
             $taken[$name] = true;
-            $moves[] = ['from' => $file, 'to' => $this->target($dest, $name, $file), 'kind' => 'cena'];
+            $moves[] = ['from' => $file, 'to' => $this->target($dest, $name, $file), 'kind' => 'imagem'];
         }
 
-        // Conferência do que era esperado.
-        $scenes = count(array_filter(array_keys($taken), fn ($k) => str_starts_with($k, 'cena-')));
+        // Conferência
+        $total = count(array_filter(array_keys($taken), fn ($k) => !str_starts_with($k, 'video')));
         if (!isset($taken['video'])) $warnings[] = 'Nenhum vídeo encontrado.';
         if (isset($taken['video-2'])) $warnings[] = 'Mais de um vídeo: a página usa o "video"; confira se é o certo.';
-        if (!isset($taken['avatar-profissional'])) $warnings[] = 'Avatar profissional não identificado pelo nome do arquivo.';
-        if (!isset($taken['avatar-natal'])) $warnings[] = 'Avatar de Natal não identificado pelo nome do arquivo.';
-        if ($scenes !== self::EXPECTED_SCENES) {
-            $warnings[] = "Esperadas " . self::EXPECTED_SCENES . " imagens do vídeo, encontradas {$scenes}.";
-        }
+        if ($total === 0) $warnings[] = 'Nenhuma imagem encontrada.';
         foreach ($moves as $move) {
             if (in_array(strtolower(pathinfo($move['to'], PATHINFO_EXTENSION)), ['mov', 'm4v'], true)) {
                 $warnings[] = 'Vídeo em .' . pathinfo($move['to'], PATHINFO_EXTENSION) . ': pode não tocar em todos os navegadores (prefira .mp4).';
@@ -350,32 +313,29 @@ final class Organizer
             $ext  = strtolower(pathinfo($entry, PATHINFO_EXTENSION));
             if ($base === 'video' && in_array($ext, self::VIDEO_EXT, true)) {
                 $video = $entry;
-            } elseif (in_array($ext, self::IMAGE_EXT, true)) {
-                if ($base === 'avatar-profissional') $images[] = [1, 'avatar_profissional', $entry, 'Seu avatar profissional'];
-                elseif ($base === 'avatar-natal')    $images[] = [2, 'avatar_natal', $entry, 'Seu avatar de Natal'];
-                elseif (preg_match('/^cena-(\d{2})$/', $base, $m)) $images[] = [10 + (int) $m[1], 'cena', $entry, null];
+            } elseif (in_array($ext, self::IMAGE_EXT, true)
+                && preg_match('/^(avatar-profissional|avatar-natal|(cena|imagem)-\d{2})$/', $base)) {
+                $images[] = $entry;
             }
         }
-        sort($images);
+        usort($images, 'strnatcasecmp');
 
-        $poster = null;
         $this->pdo->prepare('DELETE FROM employee_images WHERE employee_id = :id')->execute(['id' => $employeeId]);
         $insert = $this->pdo->prepare(
             'INSERT INTO employee_images (employee_id, kind, image_url, thumb_url, caption, sort_order)
              VALUES (:id, :kind, :image_url, :thumb_url, :caption, :sort_order)'
         );
-        foreach ($images as [$order, $kind, $file, $caption]) {
+        foreach ($images as $i => $file) {
             $thumb = $this->thumbnail($dest, $file);
             $insert->execute([
-                'id' => $employeeId, 'kind' => $kind, 'image_url' => "{$slug}/{$file}",
+                'id' => $employeeId, 'kind' => 'cena', 'image_url' => "{$slug}/{$file}",
                 'thumb_url' => $thumb !== null ? "{$slug}/thumbs/{$thumb}" : null,
-                'caption' => $caption, 'sort_order' => $order,
+                'caption' => null, 'sort_order' => $i + 1,
             ]);
-            if ($kind === 'avatar_natal') $poster = "{$slug}/{$file}";
         }
 
         $this->pdo->prepare('UPDATE employees SET video_url = :v, video_poster_url = :p WHERE id = :id')
-            ->execute(['v' => $video !== null ? "{$slug}/{$video}" : null, 'p' => $poster, 'id' => $employeeId]);
+            ->execute(['v' => $video !== null ? "{$slug}/{$video}" : null, 'p' => null, 'id' => $employeeId]);
     }
 
     /** Gera a miniatura (se ainda não existir). Devolve o nome do arquivo ou null. */

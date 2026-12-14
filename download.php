@@ -59,11 +59,7 @@ try {
         $url = (string) media_url($image['image_url']);
         $ext = strtolower(pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION));
         if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) $ext = 'jpg';
-        // Arquivos organizados mantêm o nome (avatar-natal, cena-01…); os demais são numerados.
-        $base = strtolower(pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_FILENAME));
-        $name = preg_match('/^(avatar-(profissional|natal)|cena-\d{2})$/', $base)
-            ? "natal-cecape-2026-{$base}.{$ext}"
-            : sprintf('natal-cecape-2026-%02d.%s', $i + 1, $ext);
+        $name = sprintf('natal-cecape-2026-imagem-%02d.%s', $i + 1, $ext);
 
         $local = media_local_path($image['image_url']);
         if ($local !== null) {
@@ -77,15 +73,13 @@ try {
             error_log("natal2026 download: imagem indisponível ({$url})");
         }
     }
-    // O cartão e a passagem personalizados também vão no pacote.
+    // A passagem personalizada também vai no pacote.
     require_once __DIR__ . '/app/Keepsakes.php';
-    foreach (['cartao' => 'cartao-de-natal', 'passagem' => 'passagem-expresso-da-gratidao'] as $type => $label) {
-        $file = Keepsakes::file($employee, $images, $type);
-        if ($file !== null) {
-            $zip->addFile($file, "natal-cecape-2026-{$label}.jpg");
-            $zip->setCompressionName("natal-cecape-2026-{$label}.jpg", ZipArchive::CM_STORE);
-            $added++;
-        }
+    $ticket = Keepsakes::file($employee);
+    if ($ticket !== null) {
+        $zip->addFile($ticket, 'natal-cecape-2026-passagem.jpg');
+        $zip->setCompressionName('natal-cecape-2026-passagem.jpg', ZipArchive::CM_STORE);
+        $added++;
     }
     $zip->close();
 

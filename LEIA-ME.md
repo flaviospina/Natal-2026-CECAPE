@@ -3,8 +3,8 @@
 Página de mensagem natalina personalizada para os professores e funcionários do
 CECAPE, no tema **Expresso da Gratidão** (azul-noite e dourado).
 Cada pessoa recebe por e-mail um link pessoal (`…/natal2026/?t=TOKEN`) que abre
-a página com o **vídeo dela**, o **cartão de Natal** e a **passagem** com o nome
-e o avatar dela, cada um com seu botão de download, além do álbum de imagens.
+a página com o **vídeo dela**, a **passagem** com o nome dela e as **imagens que
+estão na pasta dela**, cada coisa com seu botão de download.
 O envio é feito pelo n8n.
 
 Stack: PHP 8.2 + MySQL (HostGator/cPanel), HTML/CSS/JS sem framework.
@@ -23,11 +23,11 @@ Stack: PHP 8.2 + MySQL (HostGator/cPanel), HTML/CSS/JS sem framework.
 ```
 natal2026/
 ├── index.php          página personalizada (…/?t=TOKEN)
-├── lembranca.php      cartão de Natal e passagem personalizados (imagem)
+├── lembranca.php      passagem personalizada com o nome da pessoa (imagem)
 ├── download.php       .zip com todas as imagens da pessoa
 ├── admin/organizar.php organiza as pastas de mídia e cadastra as pessoas
 ├── midia/             uma pasta por pessoa (criada pelo organizador)
-├── assets/            css, js, logos (assets/img) e fontes das lembranças (assets/fonts)
+├── assets/            css, js, logos (assets/img) e fontes da passagem (assets/fonts)
 ├── app/               config, banco, relação de pessoas e telas (acesso web bloqueado)
 ├── email/             modelo do e-mail enviado pelo n8n
 ├── previa/            capturas de tela de como fica o projeto
@@ -39,28 +39,26 @@ natal2026/
 
 ## Logos
 
-`assets/img/logo-cecape.png` é a logo oficial; `simbolo-cecape.png` é só o "C"
-colorido (usado no cartão). Para incluir a da SEEDUC, envie
+`assets/img/logo-cecape.png` é a logo oficial. Para incluir a da SEEDUC, envie
 `assets/img/logo-seeduc.png`: ela aparece sozinha ao lado da do CECAPE.
 Como a logo tem letras verdes, ela sempre fica sobre uma placa clara.
 
-## Cartão de Natal e passagem
+## Passagem
 
-São montados automaticamente para cada pessoa, com o nome ("Profª. Aline") e o
-avatar dela, na primeira vez que a página é aberta, e ficam guardados em
-`midia/<pasta>/lembrancas/`. Se o nome ou o avatar mudar, são refeitos sozinhos.
+É montada automaticamente para cada pessoa, com o nome ("Profª. Aline") e a
+logo do CECAPE, na primeira vez que a página é aberta, e fica guardada em
+`midia/<pasta>/lembrancas/`. Se o nome mudar, é refeita sozinha.
 
-- **Foto usada**: o avatar de Natal (`avatar-natal.*`); na falta dele, o avatar
-  profissional ou a primeira cena.
-- **Para escolher outra foto**: envie para a pasta da pessoa um arquivo chamado
-  `fundo-cartao.jpg` e/ou `fundo-passagem.jpg` (pode ser png ou webp).
-- A passagem leva a logo do CECAPE no canhoto.
+- **Não usa foto da pessoa**: a ilustração (árvore de Natal) é igual para todos,
+  então não há risco de aparecer a imagem de uma pessoa no nome de outra.
+- Para trocar a ilustração por uma foto única (ex.: a cena do trem, sem
+  ninguém), envie `assets/img/fundo-passagem.jpg`: vale para todas as passagens.
 - Textos e cores ficam em `app/Keepsakes.php`; ao alterar, aumente `VERSION`
-  no início do arquivo para refazer todas as imagens.
+  no início do arquivo para refazer todas as passagens.
 - Precisa das extensões GD e FreeType do PHP (padrão na HostGator).
 
-Botões da página: **Baixar meu cartão de Natal**, **Baixar minha passagem**,
-**Baixar o vídeo** e **Baixar tudo de uma vez (.zip)**.
+Botões da página: **Baixar minha passagem**, **Baixar o vídeo** e
+**Baixar todas as imagens (.zip)**.
 
 ## Organizar as pastas das pessoas
 
@@ -71,12 +69,14 @@ qualquer lugar dentro de `assets/` ou `midia/`. O organizador leva tudo para
 ```
 midia/aline/
 ├── video.mp4
-├── avatar-profissional.png     avatar com a roupa do profissional
-├── avatar-natal.png            avatar com roupa de Natal
-├── cena-01.png … cena-06.png   imagens usadas no vídeo
-├── thumbs/                     miniaturas (geradas automaticamente)
-└── lembrancas/                 cartão e passagem (gerados automaticamente)
+├── imagem-01.png … imagem-NN.png   as imagens da pasta, na ordem do nome original
+├── thumbs/                         miniaturas (geradas automaticamente)
+└── lembrancas/                     passagem (gerada automaticamente)
 ```
+
+O organizador **não mistura pastas**: cada pessoa recebe só os arquivos que
+estavam na pasta com o nome dela. Confira na simulação se cada pasta tem os
+arquivos certos antes de organizar.
 
 1. No `.env`, defina `ADMIN_KEY` (uma senha longa).
 2. Abra `…/natal2026/admin/organizar.php`, digite a senha e clique em
@@ -87,16 +87,12 @@ midia/aline/
    "Prof." / "Profª." e mostra o **link pessoal** de cada uma.
 4. Pode rodar de novo sempre que enviar ou corrigir arquivos.
 
-Como os arquivos são reconhecidos:
+Como os arquivos são reconhecidos: o **vídeo** é qualquer `.mp4` (também
+`.mov`, `.m4v`, `.webm`); **todas as imagens** da pasta (jpg, png, webp) entram
+na página, sem distinção entre avatar e cena.
 
-- **vídeo**: qualquer `.mp4` (também `.mov`, `.m4v`, `.webm`);
-- **avatar de Natal**: imagem com `avatar` + `natal` no nome, ou a única com `natal`;
-- **avatar profissional**: imagem com `avatar` (sem `natal`), ou com
-  `profissional`/`trabalho`/`uniforme`, ou com apenas o nome da pessoa;
-- **cenas**: todas as outras imagens, na ordem do nome.
-
-Se um avatar não for reconhecido, renomeie o arquivo (antes ou depois) para
-`avatar-profissional.*` / `avatar-natal.*` e rode o organizador outra vez.
+Para tirar uma imagem de alguém, apague o arquivo em `midia/<pasta>/` e rode o
+organizador de novo.
 
 Pastas com "não fazer" no nome são ignoradas. A relação de pessoas, com o
 tratamento de cada uma, está em `app/roster.php`. Depois de organizado, nomes e
@@ -137,8 +133,8 @@ esses registros: `DELETE FROM employees WHERE email LIKE '%@exemplo.com.br';`)
   `token` (link pessoal) e o controle de envio (`send_status`: `pendente`,
   `enviado`, `erro`, `descadastrado`; `send_attempts`, `sent_at`, `send_error`),
   além dos contadores de acesso (`view_count`, `download_count`).
-- `employee_images` — N imagens por pessoa (`kind`: avatar profissional, avatar
-  de Natal ou cena; `image_url`, `thumb_url`, `caption`, `sort_order`).
+- `employee_images` — N imagens por pessoa (`image_url`, `thumb_url`,
+  `caption`, `sort_order`).
 - `access_logs` — histórico: visualizou, baixou imagens, e-mail enviado/erro.
 
 `video_url` e `image_url` guardam o caminho relativo à pasta `midia`

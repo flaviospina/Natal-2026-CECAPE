@@ -49,8 +49,7 @@ if (ADMIN_KEY === '') {
 }
 
 $kindLabel = [
-    'ok' => 'já organizado', 'video' => 'vídeo', 'cena' => 'imagem do vídeo',
-    'avatar_profissional' => 'avatar profissional', 'avatar_natal' => 'avatar de Natal',
+    'ok' => 'já organizado', 'video' => 'vídeo', 'imagem' => 'imagem',
 ];
 $short = static fn (string $path): string => ltrim(str_replace(APP_ROOT, '', $path), '/');
 ?>

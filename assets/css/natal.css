@@ -104,19 +104,17 @@ a { color: var(--gold); }
 .button--ghost { background: transparent; color: var(--text); border: 1.5px solid var(--gold); box-shadow: none; }
 .button:hover { transform: translateY(-2px); filter: brightness(1.06); }
 .button:active { transform: translateY(1px); }
-.button:focus-visible, .keepsakes a:focus-visible, .avatars a:focus-visible, .gallery__grid a:focus-visible {
+.button:focus-visible, .keepsakes a:focus-visible, .gallery__grid a:focus-visible {
     outline: 3px solid #fff; outline-offset: 3px;
 }
 
-/* ---------- Lembranças: cartão + passagem ---------- */
+/* ---------- Lembranças: passagem ---------- */
 .keepsakes { text-align: center; padding-top: 54px; padding-bottom: 10px; position: relative; z-index: 2; }
-.keepsakes__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; margin-top: 32px; align-items: start; }
-.keepsakes figure { margin: 0; }
+.keepsakes figure { margin: 32px auto 0; max-width: 860px; }
 .keepsakes img {
     width: 100%; height: auto; border-radius: 12px; background: var(--night-2);
     box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .85);
 }
-.keepsakes__card img { aspect-ratio: 4 / 5; max-width: 420px; margin: 0 auto; }
 .keepsakes__ticket img { aspect-ratio: 5 / 2; }
 .keepsakes figcaption { color: var(--text-soft); font-size: .85rem; margin-top: 12px; }
 
@@ -137,23 +135,21 @@ a { color: var(--gold); }
 .letter__sign { text-align: right; margin: 22px 0 0; font-style: italic; }
 .letter__sign strong { color: var(--brass); font-style: normal; }
 
-/* ---------- Galeria: avatares e cenas ---------- */
+/* ---------- Galeria ---------- */
 .gallery { text-align: center; padding-top: 60px; padding-bottom: 60px; position: relative; z-index: 2; }
 .gallery__lead { max-width: 34em; margin: 10px auto 0; color: var(--text-soft); }
 .gallery h3 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.25rem; color: var(--gold); margin: 40px 0 0; }
 
-.avatars, .gallery__grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.avatars { margin: 30px auto 0; max-width: 640px; gap: 16px; }
-.gallery__grid { margin: 18px 0 0; gap: 12px; }
-.avatars li, .gallery__grid li {
+.gallery__grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gallery__grid { margin: 30px 0 0; gap: 12px; }
+.gallery__grid li {
     background: var(--night-2); border: 1px solid var(--gold-deep); border-radius: 14px; padding: 6px;
     box-shadow: 0 16px 30px -18px rgba(0, 0, 0, .9);
     transition: transform .15s ease;
 }
-.avatars li:hover, .gallery__grid li:hover { transform: translateY(-4px); }
-.avatars img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: center top; border-radius: 9px; background: var(--night-3); }
-.gallery__grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 9px; background: var(--night-3); }
-.avatars p, .gallery__grid p { margin: 8px 4px 4px; font-family: var(--serif); font-style: italic; font-size: .98rem; color: var(--gold); }
+.gallery__grid li:hover { transform: translateY(-4px); }
+.gallery__grid img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center top; border-radius: 9px; background: var(--night-3); }
+.gallery__grid p { margin: 8px 4px 4px; font-family: var(--serif); font-style: italic; font-size: .98rem; color: var(--gold); }
 
 /* ---------- Rodapé ---------- */
 .footer { text-align: center; padding: 30px 18px 44px; border-top: 1px solid var(--night-3); position: relative; z-index: 2; }
@@ -172,10 +168,7 @@ a { color: var(--gold); }
     .brands__logo { height: 58px; }
     .brands__tag { font-size: .78rem; }
     .hero { padding: 40px 24px 34px; }
-    .keepsakes__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 30px; align-items: center; }
-    .keepsakes__card img { max-width: none; }
     .letter__card { padding: 56px 60px 40px; }
-    .avatars { gap: 26px; }
     .gallery__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 }
 
