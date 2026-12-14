@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/app/config.php';
 require __DIR__ . '/app/Database.php';
 require __DIR__ . '/app/helpers.php';
+require __DIR__ . '/app/Organizer.php';
 
 send_page_headers();
 

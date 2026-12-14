@@ -77,6 +77,16 @@ try {
             error_log("natal2026 download: imagem indisponível ({$url})");
         }
     }
+    // O cartão e a passagem personalizados também vão no pacote.
+    require_once __DIR__ . '/app/Keepsakes.php';
+    foreach (['cartao' => 'cartao-de-natal', 'passagem' => 'passagem-expresso-da-gratidao'] as $type => $label) {
+        $file = Keepsakes::file($employee, $images, $type);
+        if ($file !== null) {
+            $zip->addFile($file, "natal-cecape-2026-{$label}.jpg");
+            $zip->setCompressionName("natal-cecape-2026-{$label}.jpg", ZipArchive::CM_STORE);
+            $added++;
+        }
+    }
     $zip->close();
 
     if ($added === 0) {
@@ -86,7 +96,7 @@ try {
 
     Database::get()->prepare('UPDATE employees SET download_count = download_count + 1 WHERE id = :id')
         ->execute(['id' => $employee['id']]);
-    log_event((int) $employee['id'], 'baixou_imagens', "{$added} de " . count($images) . ' imagens');
+    log_event((int) $employee['id'], 'baixou_imagens', "zip com {$added} imagens");
 
     require_once __DIR__ . '/app/Organizer.php';
     $slug = Organizer::slug(greeting_name($employee));

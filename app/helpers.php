@@ -26,6 +26,15 @@ function greeting_name(array $employee): string
     return trim(trim((string) ($employee['title'] ?? '')) . ' ' . $name);
 }
 
+/**
+ * Nome para a letra cursiva: nela o ponto depois do "ª" fica solto
+ * ("Profª ."), então escrevemos "Profª Aline".
+ */
+function script_name(string $name): string
+{
+    return str_replace('ª.', 'ª', $name);
+}
+
 /** O token do link pessoal tem sempre 32 caracteres hexadecimais. */
 function read_token(): ?string
 {

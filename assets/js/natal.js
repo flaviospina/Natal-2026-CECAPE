@@ -34,9 +34,7 @@
 
     function draw() {
         ctx.clearRect(0, 0, width, height);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.shadowColor = 'rgba(120, 60, 40, 0.25)';
-        ctx.shadowBlur = 3;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
         for (var i = 0; i < flakes.length; i++) {
             var f = flakes[i];
             f.y += f.speed;

@@ -1,38 +1,32 @@
 <?php
-// app/views/mensagem.php — a mensagem de Natal da pessoa
+// app/views/mensagem.php — a página da pessoa: vídeo, lembranças, carta e galeria
 declare(strict_types=1);
 /** @var array $employee */
 /** @var array $images */
 $name       = greeting_name($employee);
+$token      = (string) $employee['token'];
 $videoUrl   = media_url($employee['video_url']);
 $posterUrl  = media_url($employee['video_poster_url']);
-$imageCount = count($images);
-$pageTitle  = "Feliz Natal, {$name}! · CECAPE";
 $avatars    = array_values(array_filter($images, fn ($i) => str_starts_with((string) ($i['kind'] ?? 'cena'), 'avatar')));
 $scenes     = array_values(array_filter($images, fn ($i) => !str_starts_with((string) ($i['kind'] ?? 'cena'), 'avatar')));
 $thumb      = static fn (array $i): string => (string) media_url(($i['thumb_url'] ?? '') !== '' ? $i['thumb_url'] : $i['image_url']);
+$fileSlug   = Organizer::slug($name);
+$keepsake   = static fn (string $type, bool $download = false): string =>
+    'lembranca.php?t=' . rawurlencode($token) . '&tipo=' . $type . ($download ? '&baixar=1' : '');
+$iconDown   = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>';
+
+$pageTitle  = "Feliz Natal, {$name}! · Expresso da Gratidão";
 $metaTitle  = "Feliz Natal, {$name}! Tem um presente do CECAPE para você";
 require __DIR__ . '/_topo.php';
 ?>
 <main>
     <section class="hero">
-        <div class="lights" aria-hidden="true"><?= str_repeat('<i></i>', 24) ?></div>
-        <div class="hero__inner">
-            <p class="eyebrow">Natal 2026 · CECAPE</p>
-            <h1>Feliz Natal, <span class="hero__name"><?= e($name) ?>!</span></h1>
-            <p class="hero__lead">
-                Preparamos uma mensagem especial só para você.
-                Obrigado por fazer parte da nossa história em 2026.
-            </p>
-        </div>
-        <svg class="hero__snow" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 80V44c120-34 240-34 360-8s240 34 360 6 240-40 360-14c50 10 90 14 120 16v36z"/>
-        </svg>
+        <p class="hero__kicker">Uma viagem especial preparada para</p>
+        <h1><?= e(script_name($name)) ?></h1>
     </section>
 
-    <section class="video" aria-labelledby="titulo-video">
+    <section class="video wrap" aria-label="Sua mensagem de Natal em vídeo">
         <div class="video__frame">
-            <span class="video__bow" aria-hidden="true"></span>
             <?php if ($videoUrl !== null): ?>
                 <video controls playsinline preload="metadata"
                        <?= $posterUrl !== null ? 'poster="' . e($posterUrl) . '"' : '' ?>>
@@ -46,13 +40,41 @@ require __DIR__ . '/_topo.php';
                 </div>
             <?php endif; ?>
         </div>
-        <h2 id="titulo-video">Sua mensagem de Natal</h2>
         <?php if ($videoUrl !== null): ?>
             <p class="hint">Aumente o som e aperte o play.</p>
         <?php endif; ?>
     </section>
 
-    <section class="letter">
+    <section class="keepsakes wrap" aria-labelledby="titulo-lembrancas">
+        <h2 id="titulo-lembrancas">Suas lembranças da viagem</h2>
+        <div class="actions">
+            <a class="button" href="<?= e($keepsake('cartao', true)) ?>"><?= $iconDown ?> Baixar meu cartão de Natal</a>
+            <a class="button" href="<?= e($keepsake('passagem', true)) ?>"><?= $iconDown ?> Baixar minha passagem</a>
+            <?php if ($videoUrl !== null): ?>
+                <a class="button button--ghost" href="<?= e($videoUrl) ?>"
+                   download="video-de-natal-<?= e($fileSlug) ?>.<?= e(pathinfo((string) parse_url($videoUrl, PHP_URL_PATH), PATHINFO_EXTENSION) ?: 'mp4') ?>"><?= $iconDown ?> Baixar o vídeo</a>
+            <?php endif; ?>
+        </div>
+
+        <div class="keepsakes__grid">
+            <figure class="keepsakes__card">
+                <a href="<?= e($keepsake('cartao')) ?>" target="_blank" rel="noopener">
+                    <img src="<?= e($keepsake('cartao')) ?>" width="1080" height="1350" loading="lazy"
+                         alt="Cartão de Natal: Feliz Natal, <?= e($name) ?>!">
+                </a>
+                <figcaption>Cartão de Natal</figcaption>
+            </figure>
+            <figure class="keepsakes__ticket">
+                <a href="<?= e($keepsake('passagem')) ?>" target="_blank" rel="noopener">
+                    <img src="<?= e($keepsake('passagem')) ?>" width="1800" height="720" loading="lazy"
+                         alt="Passagem do Expresso da Gratidão em nome de <?= e($name) ?>">
+                </a>
+                <figcaption>Passagem do Expresso da Gratidão</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <section class="letter wrap">
         <div class="letter__card">
             <svg class="letter__star" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 1.5l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 8.8l7.1-.7z"/>
@@ -70,23 +92,20 @@ require __DIR__ . '/_topo.php';
                 Que o Natal traga descanso, alegria e bons encontros para você e sua
                 família, e que 2027 chegue cheio de saúde, sonhos e novas conquistas.
             </p>
-            <p class="letter__sign">Com carinho,<br><strong>Equipe CECAPE e SEEDUC</strong></p>
+            <p class="letter__sign">Com gratidão,<br><strong>Equipe CECAPE</strong></p>
         </div>
     </section>
 
-    <?php if ($imageCount > 0): ?>
-    <section class="gallery" aria-labelledby="titulo-galeria">
-        <h2 id="titulo-galeria">Suas imagens de Natal</h2>
+    <?php if ($images !== []): ?>
+    <section class="gallery wrap" aria-labelledby="titulo-galeria">
+        <h2 id="titulo-galeria">Seu álbum da viagem</h2>
         <p class="gallery__lead">
-            Criamos <?= $imageCount === 1 ? 'esta arte' : "estas {$imageCount} artes" ?> especialmente para você.
-            Guarde, compartilhe e espalhe a alegria!
+            <?= $avatars !== [] ? 'Seus avatares e as cenas do seu vídeo.' : 'As imagens criadas para você.' ?>
+            Toque em uma imagem para abrir no tamanho original.
         </p>
-
-        <a class="button" href="download.php?t=<?= e($employee['token']) ?>">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>
-            <?= $imageCount === 1 ? 'Baixar a imagem' : 'Baixar todas as imagens' ?>
-            <small>arquivo .zip · <?= $imageCount ?> <?= $imageCount === 1 ? 'imagem' : 'imagens' ?></small>
-        </a>
+        <div class="actions">
+            <a class="button button--ghost" href="download.php?t=<?= e($token) ?>"><?= $iconDown ?> Baixar tudo de uma vez (.zip)</a>
+        </div>
 
         <?php if ($avatars !== []): ?>
         <ul class="avatars">
@@ -109,16 +128,12 @@ require __DIR__ . '/_topo.php';
                 <li>
                     <a href="<?= e($src) ?>" target="_blank" rel="noopener">
                         <img src="<?= e($thumb($image)) ?>" loading="lazy"
-                             alt="<?= e($image['caption'] ?: 'Imagem de Natal — ' . $name) ?>">
+                             alt="<?= e($image['caption'] ?: 'Cena do vídeo — ' . $name) ?>">
                     </a>
-                    <?php if (trim((string) $image['caption']) !== ''): ?>
-                        <p><?= e($image['caption']) ?></p>
-                    <?php endif; ?>
                 </li>
             <?php endforeach; ?>
         </ul>
         <?php endif; ?>
-        <p class="hint">Toque em uma imagem para abrir no tamanho original.</p>
     </section>
     <?php endif; ?>
 </main>

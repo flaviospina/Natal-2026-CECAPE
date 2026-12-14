@@ -112,7 +112,7 @@ final class Organizer
                 if ($entry[0] === '.' || !is_dir("{$dir}/{$entry}")) continue;
                 $path = "{$dir}/{$entry}";
                 if ($depth === 0 && in_array($entry, ['css', 'js', 'img'], true)) continue;
-                if ($entry === 'thumbs') continue;
+                if (in_array($entry, ['thumbs', 'lembrancas'], true)) continue;
 
                 $slug = self::slug($entry);
                 if (self::isIgnored($entry)) {
@@ -157,7 +157,7 @@ final class Organizer
             if ($entry[0] === '.') continue;
             $path = "{$dir}/{$entry}";
             if (is_dir($path)) {
-                if ($recursive && $entry !== 'thumbs') $files = array_merge($files, $this->mediaFiles($path));
+                if ($recursive && !in_array($entry, ['thumbs', 'lembrancas'], true)) $files = array_merge($files, $this->mediaFiles($path));
                 continue;
             }
             $ext = strtolower(pathinfo($entry, PATHINFO_EXTENSION));

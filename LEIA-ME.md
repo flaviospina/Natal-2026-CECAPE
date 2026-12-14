@@ -1,8 +1,10 @@
 # Natal 2026 — CECAPE
 
-Página de mensagem natalina personalizada para os funcionários do CECAPE.
+Página de mensagem natalina personalizada para os professores e funcionários do
+CECAPE, no tema **Expresso da Gratidão** (azul-noite e dourado).
 Cada pessoa recebe por e-mail um link pessoal (`…/natal2026/?t=TOKEN`) que abre
-a página com o **vídeo dela** e o botão para **baixar todas as imagens dela**.
+a página com o **vídeo dela**, o **cartão de Natal** e a **passagem** com o nome
+e o avatar dela, cada um com seu botão de download, além do álbum de imagens.
 O envio é feito pelo n8n.
 
 Stack: PHP 8.2 + MySQL (HostGator/cPanel), HTML/CSS/JS sem framework.
@@ -21,10 +23,11 @@ Stack: PHP 8.2 + MySQL (HostGator/cPanel), HTML/CSS/JS sem framework.
 ```
 natal2026/
 ├── index.php          página personalizada (…/?t=TOKEN)
+├── lembranca.php      cartão de Natal e passagem personalizados (imagem)
 ├── download.php       .zip com todas as imagens da pessoa
 ├── admin/organizar.php organiza as pastas de mídia e cadastra as pessoas
 ├── midia/             uma pasta por pessoa (criada pelo organizador)
-├── assets/            css, js e logos (assets/img)
+├── assets/            css, js, logos (assets/img) e fontes das lembranças (assets/fonts)
 ├── app/               config, banco, relação de pessoas e telas (acesso web bloqueado)
 ├── email/             modelo do e-mail enviado pelo n8n
 ├── previa/            capturas de tela de como fica o projeto
@@ -36,10 +39,28 @@ natal2026/
 
 ## Logos
 
-As logos em `assets/img` são **provisórias** (só texto). Para trocar, envie os
-arquivos oficiais com os nomes `logo-cecape.png` e `logo-seeduc.png` (fundo
-transparente ou branco, cerca de 120 px de altura) e apague os `.svg`
-provisórios. A página aceita png, svg, webp ou jpg; o e-mail precisa de **png**.
+`assets/img/logo-cecape.png` é a logo oficial; `simbolo-cecape.png` é só o "C"
+colorido (usado no cartão). Para incluir a da SEEDUC, envie
+`assets/img/logo-seeduc.png`: ela aparece sozinha ao lado da do CECAPE.
+Como a logo tem letras verdes, ela sempre fica sobre uma placa clara.
+
+## Cartão de Natal e passagem
+
+São montados automaticamente para cada pessoa, com o nome ("Profª. Aline") e o
+avatar dela, na primeira vez que a página é aberta, e ficam guardados em
+`midia/<pasta>/lembrancas/`. Se o nome ou o avatar mudar, são refeitos sozinhos.
+
+- **Foto usada**: o avatar de Natal (`avatar-natal.*`); na falta dele, o avatar
+  profissional ou a primeira cena.
+- **Para escolher outra foto**: envie para a pasta da pessoa um arquivo chamado
+  `fundo-cartao.jpg` e/ou `fundo-passagem.jpg` (pode ser png ou webp).
+- A passagem leva a logo do CECAPE no canhoto.
+- Textos e cores ficam em `app/Keepsakes.php`; ao alterar, aumente `VERSION`
+  no início do arquivo para refazer todas as imagens.
+- Precisa das extensões GD e FreeType do PHP (padrão na HostGator).
+
+Botões da página: **Baixar meu cartão de Natal**, **Baixar minha passagem**,
+**Baixar o vídeo** e **Baixar tudo de uma vez (.zip)**.
 
 ## Organizar as pastas das pessoas
 
@@ -53,7 +74,8 @@ midia/aline/
 ├── avatar-profissional.png     avatar com a roupa do profissional
 ├── avatar-natal.png            avatar com roupa de Natal
 ├── cena-01.png … cena-06.png   imagens usadas no vídeo
-└── thumbs/                     miniaturas (geradas automaticamente)
+├── thumbs/                     miniaturas (geradas automaticamente)
+└── lembrancas/                 cartão e passagem (gerados automaticamente)
 ```
 
 1. No `.env`, defina `ADMIN_KEY` (uma senha longa).
