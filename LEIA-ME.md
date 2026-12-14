@@ -63,7 +63,9 @@ Botões da página: **Baixar minha passagem**, **Baixar o vídeo** e
 ## Organizar as pastas das pessoas
 
 As pastas com o nome de cada pessoa ("Aline", "Carlão - ok"…) podem estar em
-qualquer lugar dentro de `assets/` ou `midia/`. O organizador leva tudo para
+qualquer lugar dentro da pasta do projeto (`assets/`, `midia/` ou outra). Elas
+precisam estar **no servidor**: compacte no computador, envie o .zip pelo
+Gerenciador de Arquivos e extraia (por exemplo em `midia/`). O organizador leva tudo para
 `midia/<pasta-padronizada>/` (sem acento nem espaço) com nomes fixos:
 
 ```

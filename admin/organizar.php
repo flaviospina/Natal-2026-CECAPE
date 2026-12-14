@@ -101,7 +101,7 @@ $short = static fn (string $path): string => ltrim(str_replace(APP_ROOT, '', $pa
                     onclick="return confirm('Mover os arquivos e gravar no banco agora?');">2. Organizar de verdade</button>
         </div>
         <p style="margin:12px 0 0;font-size:.9rem;color:#6a564c">
-            Procura pastas com o nome das pessoas em <code>assets/</code> e <code>midia/</code> e leva tudo para
+            Procura pastas com o nome das pessoas em qualquer lugar dentro da pasta do projeto e leva tudo para
             <code>midia/&lt;pasta-padronizada&gt;/</code>. Pode rodar quantas vezes precisar.
         </p>
     </form>
@@ -135,6 +135,27 @@ $short = static fn (string $path): string => ltrim(str_replace(APP_ROOT, '', $pa
                 <p>Ignoradas: <?= e(implode(' · ', $scan['ignored'])) ?></p>
             <?php endif; ?>
         </div>
+
+        <?php if ($scan['people'] === []): ?>
+        <h2>Onde procurei</h2>
+        <div class="box">
+            <p>Pasta do projeto no servidor: <code><?= e(APP_ROOT) ?></code></p>
+            <?php if ($scan['visited'] === []): ?>
+                <p class="warn">Não há nenhuma pasta de pessoas aqui dentro. As pastas ("Aline", "Carlão - ok"…) ainda
+                precisam ser enviadas para o servidor: compacte-as em um .zip, envie para
+                <code>midia/</code> pelo Gerenciador de Arquivos e extraia.</p>
+            <?php else: ?>
+                <p>Pastas que existem aqui dentro (e quantas imagens/vídeos há diretamente em cada uma):</p>
+                <table>
+                    <tr><th>Pasta</th><th>Imagens/vídeos</th></tr>
+                    <?php foreach ($scan['visited'] as $dir): ?>
+                        <tr><td><?= e($dir['path']) ?></td><td><?= (int) $dir['media'] ?></td></tr>
+                    <?php endforeach; ?>
+                </table>
+                <p class="warn">Nenhuma delas tem o nome de alguém da relação. Envie esta tela para ajustarmos.</p>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
 
         <h2>Pessoas</h2>
         <?php foreach ($scan['people'] as $slug => $person):

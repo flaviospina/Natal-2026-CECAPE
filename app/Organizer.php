@@ -3,7 +3,7 @@
 // Organiza as pastas de mídia das pessoas e cadastra tudo no banco.
 //
 // Entrada : pastas com o nome da pessoa ("Aline", "Carlão - ok"…) em qualquer
-//           lugar dentro de assets/ ou midia/.
+//           lugar dentro da pasta do projeto (assets/, midia/ ou outra).
 // Saída   : midia/<pasta-padronizada>/ com nomes fixos:
 //             video.mp4, imagem-01.* … imagem-NN.*  (na ordem do nome original)
 //             thumbs/*.jpg (miniaturas para a página abrir rápido)
@@ -104,31 +104,43 @@ final class Organizer
     public function scan(): array
     {
         $roster = self::roster();
-        $found = ['people' => [], 'ignored' => [], 'unknown' => [], 'missing' => []];
+        $found = ['people' => [], 'ignored' => [], 'unknown' => [], 'missing' => [], 'visited' => []];
+        // Pastas do próprio sistema, que nunca são de pessoas.
+        $system = ['app', 'sql', 'logs', 'admin', 'email', 'previa', 'css', 'js', 'img', 'fonts', 'thumbs', 'lembrancas'];
 
-        $walk = function (string $dir, int $depth) use (&$walk, &$found, $roster): void {
+        $walk = function (string $dir, int $depth) use (&$walk, &$found, $roster, $system): void {
             foreach (scandir($dir) ?: [] as $entry) {
                 if ($entry[0] === '.' || !is_dir("{$dir}/{$entry}")) continue;
+                if (in_array(strtolower($entry), $system, true)) continue;
                 $path = "{$dir}/{$entry}";
-                if ($depth === 0 && in_array($entry, ['css', 'js', 'img'], true)) continue;
-                if (in_array($entry, ['thumbs', 'lembrancas'], true)) continue;
+                $name = self::utf8($entry, $roster);
+                $slug = self::slug($name);
 
-                $slug = self::slug($entry);
-                if (self::isIgnored($entry)) {
-                    $found['ignored'][] = $this->relative($path);
+                if (count($found['visited']) < 150) {
+                    $found['visited'][] = [
+                        'path'  => self::utf8($this->relative($path), []),
+                        'media' => count($this->mediaFiles($path, false)),
+                    ];
+                }
+
+                if (self::isIgnored($name)) {
+                    $found['ignored'][] = self::utf8($this->relative($path), []);
                 } elseif (isset($roster[$slug])) {
                     $found['people'][$slug]['sources'][] = $path;
                 } else {
                     if ($this->mediaFiles($path, false) !== []) {
-                        $found['unknown'][] = $this->relative($path);
+                        $found['unknown'][] = self::utf8($this->relative($path), []);
                     }
-                    if ($depth < 3) $walk($path, $depth + 1);
+                    if ($depth < 4) $walk($path, $depth + 1);
                 }
             }
         };
 
-        foreach ([APP_ROOT . '/assets', MEDIA_BASE_PATH] as $root) {
-            if (is_dir($root)) $walk($root, 0);
+        // Procura na pasta inteira do projeto (assets/, midia/ ou qualquer outra).
+        $walk(APP_ROOT, 0);
+        $mediaRoot = realpath(MEDIA_BASE_PATH);
+        if ($mediaRoot !== false && !str_starts_with($mediaRoot, (string) realpath(APP_ROOT))) {
+            $walk($mediaRoot, 0);
         }
 
         foreach ($roster as $slug => $person) {
@@ -141,6 +153,24 @@ final class Organizer
         }
         ksort($found['people']);
         return $found;
+    }
+
+    /**
+     * Nomes de pasta enviados por .zip do Windows podem chegar fora do padrão
+     * UTF-8 ("Ângela" vira bytes soltos). Tenta as codificações mais comuns e
+     * prefere a que casa com alguém da relação.
+     */
+    private static function utf8(string $name, array $roster): string
+    {
+        if (mb_check_encoding($name, 'UTF-8')) return $name;
+        $first = null;
+        foreach (['CP850', 'Windows-1252', 'ISO-8859-1'] as $encoding) {
+            $converted = @mb_convert_encoding($name, 'UTF-8', $encoding);
+            if (!is_string($converted) || $converted === '') continue;
+            $first ??= $converted;
+            if (isset($roster[self::slug($converted)])) return $converted;
+        }
+        return $first ?? $name;
     }
 
     private function relative(string $path): string
