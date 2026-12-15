@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS employees (
     active           TINYINT(1)   NOT NULL DEFAULT 1,
 
     -- Controle de envio (n8n)
-    send_status      ENUM('pendente','enviado','erro','descadastrado') NOT NULL DEFAULT 'pendente',
+    send_status      ENUM('pendente','enviando','enviado','erro','descadastrado') NOT NULL DEFAULT 'pendente',
     send_attempts    TINYINT UNSIGNED NOT NULL DEFAULT 0,
     sent_at          DATETIME     NULL,
     send_error       VARCHAR(500) NULL,

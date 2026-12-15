@@ -15,8 +15,8 @@ Stack: PHP 8.2 + MySQL (HostGator/cPanel), HTML/CSS/JS sem framework.
 |---|---|---|
 | 1 | Banco de dados e estrutura base | entregue |
 | 2 | Página natalina (player, galeria, download .zip, logos CECAPE/SEEDUC) | entregue (logos provisórias) |
-| 3 | API para o n8n + modelo do e-mail | pendente |
-| 4 | Workflow do n8n (JSON importável) + carga dos funcionários | pendente |
+| 3 | API para o n8n + modelo do e-mail + tela de controle de envio | entregue |
+| 4 | Workflow do n8n (JSON importável) | entregue (não testado em um n8n real) |
 
 ## Estrutura
 
@@ -26,6 +26,9 @@ natal2026/
 ├── lembranca.php      passagem personalizada com o nome da pessoa (imagem)
 ├── download.php       .zip com todas as imagens da pessoa
 ├── admin/organizar.php organiza as pastas de mídia e cadastra as pessoas
+├── admin/envios.php   controle de envio dos e-mails
+├── api/n8n.php        API usada pelo n8n
+├── n8n/               fluxo do n8n para importar (acesso web bloqueado)
 ├── midia/             uma pasta por pessoa (criada pelo organizador)
 ├── assets/            css, js, logos (assets/img) e fontes da passagem (assets/fonts)
 ├── app/               config, banco, relação de pessoas e telas (acesso web bloqueado)
@@ -100,6 +103,42 @@ Pastas com "não fazer" no nome são ignoradas. A relação de pessoas, com o
 tratamento de cada uma, está em `app/roster.php`. Depois de organizado, nomes e
 tratamentos são corrigidos no banco (`title`, `display_name`), e o **e-mail** de
 cada pessoa deve ser preenchido na coluna `email` (necessário para o envio).
+
+## Envio dos e-mails (n8n) sem repetir ninguém
+
+O controle fica no banco (`employees.send_status`) e quem manda nele é o
+servidor, não o n8n:
+
+| Situação | Significado |
+|---|---|
+| `pendente` | ainda não enviado |
+| `enviando` | entregue ao n8n; aguardando confirmação |
+| `enviado` | n8n confirmou o envio |
+| `erro` | n8n avisou que falhou |
+| `descadastrado` | não enviar |
+
+A pessoa sai de `pendente` **no instante em que é entregue ao n8n**. Por isso,
+rodar o fluxo duas vezes, mudar o limite ou cancelar no meio nunca reenvia para
+quem já foi entregue. Se o fluxo parar no meio, quem ficou sem confirmação
+aparece como "Em envio" e só volta à fila se você mandar.
+
+**API** (`api/n8n.php`, cabeçalho `X-Webhook-Token` = `N8N_WEBHOOK_TOKEN` do `.env`):
+
+- `GET  ?acao=pendentes&limite=20` — reserva até 20 pessoas e devolve `id`,
+  `nome`, `email`, `link`, `assunto` e `html` (e-mail já montado);
+- `POST ?acao=enviado` com `{"id": 12}` — confirma o envio;
+- `POST ?acao=erro` com `{"id": 12, "erro": "motivo"}` — registra a falha;
+- `GET  ?acao=resumo` — totais por situação.
+
+**Fluxo do n8n**: importe `n8n/workflow-envio-natal.json` (menu ⋯ → Import from
+file). Depois, nos três nós HTTP, troque `COLE_AQUI_O_N8N_WEBHOOK_TOKEN` pelo
+token do `.env` e confira o endereço do site; no nó "Enviar e-mail", escolha a
+sua credencial do Gmail. Cada execução envia até 20; execute de novo até a busca
+voltar vazia (ou aumente o `limite`, até 100).
+
+**Tela de controle**: `…/natal2026/admin/envios.php` (senha `ADMIN_KEY`) mostra
+a situação de cada pessoa e permite marcar como enviado, devolver para pendente
+ou colar uma lista de e-mails que já foram enviados.
 
 ## Trocar de servidor (itthrive → cecapescs.com.br/natal2026)
 
