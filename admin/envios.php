@@ -65,6 +65,7 @@ $labels = [
 <meta name="robots" content="noindex, nofollow">
 <title>Controle de envio · Natal 2026 CECAPE</title>
 <style>
+    * { box-sizing: border-box; }
     body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: #101c42; background: #f6edd8; margin: 0; padding: 24px 16px 60px; }
     main { max-width: 1080px; margin: 0 auto; }
     h1 { margin: 0 0 4px; }
