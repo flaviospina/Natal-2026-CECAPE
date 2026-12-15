@@ -25,10 +25,20 @@ final class Keepsakes
     /** Caminho do arquivo pronto (gera se precisar). */
     public static function file(array $employee): ?string
     {
+        $folder = trim((string) ($employee['media_folder'] ?? ''));
+
+        // Passagem pronta enviada para a pasta da pessoa (passagem.jpg) tem prioridade sobre a gerada.
+        if ($folder !== '') {
+            foreach (['jpg', 'jpeg', 'JPG', 'JPEG'] as $ext) {
+                $ready = MEDIA_BASE_PATH . "/{$folder}/passagem.{$ext}";
+                $info  = is_file($ready) ? @getimagesize($ready) : false;
+                if ($info !== false && $info[2] === IMAGETYPE_JPEG) return $ready;
+            }
+        }
+
         if (!function_exists('imagettftext')) return null;
 
         $name   = greeting_name($employee);
-        $folder = trim((string) ($employee['media_folder'] ?? ''));
         $dir    = MEDIA_BASE_PATH . '/' . ($folder !== '' ? $folder : '_pessoa-' . (int) $employee['id']) . '/lembrancas';
         $bg     = self::background();
         $logo   = APP_ROOT . '/assets/img/logo-cecape.png';
