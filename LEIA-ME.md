@@ -136,6 +136,10 @@ token do `.env` e confira o endereço do site; no nó "Enviar e-mail", escolha a
 sua credencial do Gmail. Cada execução envia até 20; execute de novo até a busca
 voltar vazia (ou aumente o `limite`, até 100).
 
+Há também `n8n/workflow-envio-natal-com-pausa.json`: envia **um e-mail por vez**,
+marca cada um como enviado logo em seguida e espera 8 segundos antes do
+próximo. É o mais indicado para o envio real.
+
 **Tela de controle**: `…/natal2026/admin/envios.php` (senha `ADMIN_KEY`) mostra
 a situação de cada pessoa e permite marcar como enviado, devolver para pendente
 ou colar uma lista de e-mails que já foram enviados.
